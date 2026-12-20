@@ -44,9 +44,11 @@ python cs_2027_audit.py --roi --tuition 1800000 --apr 9.5 --start-salary 600000 
 - **National Student Clearinghouse Research Center** (enrollment estimates): https://nscresearchcenter.org/
 - **Challenger, Gray & Christmas** (November 2026 job cut report): https://www.challengergray.com/
 
-## Video Walkthrough (Reserved Hop-2 Slot)
+## Video Walkthrough (Live Hop-2 Links)
 
-- YouTube Episode 1 walkthrough: *(add link after publishing)*
+- **Short #1 (Only 4.5% of Coding Jobs Are Entry-Level Now):** https://youtube.com/shorts/gKlxDWf8jJI
+- **Full Audit (Don't Study Computer Science in 2027 Until You See This):** https://youtu.be/PF-QdIAd1l8
+- **Short #2 (Scheduled Dec 22, 2026 — $140K vs $28K CS Degree Math):** https://youtube.com/shorts/zeJkuQxDSSo
 
 ## License
 
