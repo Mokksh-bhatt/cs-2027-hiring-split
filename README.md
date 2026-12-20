@@ -6,6 +6,11 @@
 
 A zero-dependency Python CLI and primary-source CSV dataset auditing the 2026-2027 computer science job market split across the US and India.
 
+![CS 2027 Hiring Split CLI Demo](assets/cs_2027_audit_demo.gif)
+
+- **Watch Short #1 (45s audit):** https://youtube.com/shorts/gKlxDWf8jJI
+- **Full 8-min breakdown (CS 2027):** https://youtu.be/PF-QdIAd1l8
+
 ## Quickstart (under 60 seconds)
 
 ```bash
