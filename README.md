@@ -8,7 +8,8 @@ A zero-dependency Python CLI and primary-source CSV dataset auditing the 2026-20
 
 ![CS 2027 Hiring Split CLI Demo](assets/cs_2027_audit_demo.gif)
 
-- **Watch Short #1 (45s audit):** https://youtube.com/shorts/gKlxDWf8jJI
+- **Live Interactive Web Calculator (zero signup, US + India):** https://mokksh-bhatt.github.io/cs-2027-hiring-split/
+- **Watch Short #1 (54s audit):** https://youtube.com/shorts/gKlxDWf8jJI
 - **Full 8-min breakdown (CS 2027):** https://youtu.be/PF-QdIAd1l8
 
 ## Quickstart (under 60 seconds)

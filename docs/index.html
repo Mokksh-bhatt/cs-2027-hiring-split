@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS 2027 Hiring Split &amp; Degree ROI Calculator</title>
+<meta name="description" content="Audit verified 2026 Indeed, NY Fed, NSCRC, and Challenger CS hiring data and test your US or India student loan math instantly.">
+<meta property="og:title" content="CS 2027 Hiring Split & Degree ROI Calculator">
+<meta property="og:description" content="Only 4.5% of US software postings are entry-level vs 69.3% senior. Test whether your US or India CS degree passes the 50% Year-1 pay debt rule.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #070b14;
+    --surface: rgba(15, 23, 42, 0.78);
+    --surface-solid: #0f172a;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --green: #34d399;
+    --green-bg: rgba(16, 185, 129, 0.14);
+    --red: #f87171;
+    --red-bg: rgba(239, 68, 68, 0.14);
+    --amber: #fbbf24;
+    --cyan: #38bdf8;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background:
+      radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.14), transparent 38%),
+      radial-gradient(circle at 88% 8%, rgba(239, 68, 68, 0.14), transparent 36%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 28px 18px 72px;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 28px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 46px);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.06;
+  }
+  h1 .accent { color: var(--red); }
+  .lead {
+    margin-top: 10px;
+    max-width: 640px;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .header-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: rgba(30, 41, 59, 0.72);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: rgba(248, 250, 252, 0.35); }
+  .btn-primary {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-color: transparent;
+    color: #022c22;
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, #34d399, #10b981); }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .card {
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .kpi-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .kpi-val {
+    font-size: 38px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    margin-top: 6px;
+  }
+  .kpi-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .c-red { color: var(--red); }
+  .c-green { color: var(--green); }
+  .c-amber { color: var(--amber); }
+  .c-cyan { color: var(--cyan); }
+
+  /* Calculator */
+  .calc-section {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 820px) {
+    .calc-section { grid-template-columns: 1fr; }
+  }
+  .card-title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    margin-bottom: 6px;
+  }
+  .card-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .tabs {
+    display: inline-flex;
+    background: rgba(2, 6, 23, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 16px;
+  }
+  .tab {
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab.active { background: #1e293b; color: var(--text); }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .preset {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(30, 41, 59, 0.6);
+    color: #e2e8f0;
+    cursor: pointer;
+  }
+  .preset:hover { border-color: var(--cyan); color: #fff; }
+
+  .control { margin-bottom: 16px; }
+  .control-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 7px;
+  }
+  .control-val {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    color: var(--cyan);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #10b981;
+    height: 6px;
+    cursor: pointer;
+  }
+
+  /* Result Card */
+  .verdict-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-width: 2px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .verdict-card.pass {
+    border-color: rgba(52, 211, 153, 0.65);
+    box-shadow: 0 20px 55px rgba(16, 185, 129, 0.14);
+  }
+  .verdict-card.fail {
+    border-color: rgba(248, 113, 113, 0.65);
+    box-shadow: 0 20px 55px rgba(239, 68, 68, 0.14);
+  }
+  .stamp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .stamp {
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    padding: 5px 14px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .stamp.pass { background: var(--green-bg); color: var(--green); border: 1px solid var(--green); }
+  .stamp.fail { background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+  .big-payment {
+    font-size: clamp(36px, 5vw, 52px);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+  }
+  .res-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 18px 0;
+  }
+  .res-cell {
+    background: rgba(2, 6, 23, 0.56);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .res-cell-lbl { font-size: 12px; color: var(--muted); }
+  .res-cell-val { font-size: 20px; font-weight: 800; margin-top: 3px; }
+  .gauge-track {
+    height: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    position: relative;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .gauge-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease, background 0.25s ease;
+  }
+  .gauge-mark {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+    font-family: ui-monospace, Consolas, monospace;
+  }
+  .copy-status {
+    font-size: 12px;
+    color: var(--green);
+    min-height: 18px;
+    margin-top: 8px;
+  }
+
+  /* Bars Section */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 820px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  .bar-item { margin-bottom: 14px; }
+  .bar-item:last-child { margin-bottom: 0; }
+  .bar-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .bar-bg {
+    height: 18px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fg { height: 100%; border-radius: 999px; }
+
+  /* Video Band */
+  .video-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 720px) { .video-grid { grid-template-columns: 1fr; } }
+  .vid-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .vid-card:hover { border-color: var(--green); transform: translateY(-2px); }
+  .vid-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green); }
+  .vid-title { font-size: 17px; font-weight: 800; }
+  .vid-meta { font-size: 13px; color: var(--muted); }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  footer a { color: #cbd5e1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="badge">OPEN-SOURCE &middot; MIT &middot; PRIMARY 2026 DATA</div>
+      <h1>CS 2027 Hiring Split<br><span class="accent">&amp; Degree ROI Calculator</span></h1>
+      <p class="lead">Zero signups. Verified numbers from Indeed Hiring Lab, NY Fed, NSCRC, and Challenger, Gray &amp; Christmas. Test your US or India student loan math against the 50% Year-1 pay rule.</p>
+    </div>
+    <div class="header-links">
+      <a class="btn btn-primary" href="https://youtube.com/shorts/gKlxDWf8jJI" target="_blank" rel="noopener">Watch 54s Data Short</a>
+      <a class="btn" href="https://github.com/Mokksh-bhatt/cs-2027-hiring-split" target="_blank" rel="noopener">GitHub Repo &amp; CSVs</a>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="card">
+      <div class="kpi-label">Entry-Level Share (Q1 2026)</div>
+      <div class="kpi-val c-red">4.5%</div>
+      <div class="kpi-sub">vs 69.3% senior (15.4 : 1 ratio)</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">CS Early-Career Median Pay</div>
+      <div class="kpi-val c-green">$87,000</div>
+      <div class="kpi-sub">Mid-career: $120K &middot; 19.1% underemp</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Prelim Fall 2026 CS Drop</div>
+      <div class="kpi-val c-amber">&minus;12.4%</div>
+      <div class="kpi-sub">4-yr undergrad YoY (NSCRC)</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Nov 2026 AI-Cited Cuts</div>
+      <div class="kpi-val c-red">20,992</div>
+      <div class="kpi-sub">16.6&times; Oct (1,265) &middot; 142,393 YTD</div>
+    </div>
+  </section>
+
+  <section class="calc-section">
+    <div class="card">
+      <div class="card-title">Interactive Degree ROI Simulator</div>
+      <div class="card-sub">Rule of thumb: keep total graduation debt &le; 50% of realistic Year-1 gross salary.</div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="tab-usd" type="button">US (USD)</button>
+        <button class="tab" id="tab-inr" type="button">India (INR)</button>
+      </div>
+
+      <div class="presets" id="presets"></div>
+
+      <div class="control">
+        <div class="control-head">
+          <span>Total Loan / Tuition Debt</span>
+          <span class="control-val" id="lbl-debt">$140,000</span>
+        </div>
+        <input type="range" id="inp-debt" min="0" max="250000" step="2000" value="140000">
+      </div>
+
+      <div class="control">
+        <div class="control-head">
+          <span>Expected Year-1 Gross Salary</span>
+          <span class="control-val" id="lbl-salary">$87,000</span>
+        </div>
+        <input type="range" id="inp-salary" min="35000" max="200000" step="1000" value="87000">
+      </div>
+
+      <div class="control">
+        <div class="control-head">
+          <span>Annual Interest Rate (APR)</span>
+          <span class="control-val" id="lbl-apr">7.0%</span>
+        </div>
+        <input type="range" id="inp-apr" min="0" max="15" step="0.5" value="7">
+      </div>
+
+      <div class="control" style="margin-bottom:0">
+        <div class="control-head">
+          <span>Repayment Term</span>
+          <span class="control-val" id="lbl-years">10 yrs</span>
+        </div>
+        <input type="range" id="inp-years" min="3" max="20" step="1" value="10">
+      </div>
+    </div>
+
+    <div class="card verdict-card fail" id="verdict-card">
+      <div>
+        <div class="stamp-row">
+          <span class="kpi-label">Break-Even Verdict</span>
+          <span class="stamp fail" id="verdict-stamp">FAIL</span>
+        </div>
+        <div class="big-payment c-red" id="res-monthly">$1,626/mo</div>
+        <div class="kpi-sub" id="res-note">High debt turns a 7.0% unemployment wait into a trap.</div>
+
+        <div class="res-grid">
+          <div class="res-cell">
+            <div class="res-cell-lbl">Debt / Year-1 Pay</div>
+            <div class="res-cell-val" id="res-ratio">160.9%</div>
+          </div>
+          <div class="res-cell">
+            <div class="res-cell-lbl">Total Interest Paid</div>
+            <div class="res-cell-val" id="res-interest">$55,062</div>
+          </div>
+        </div>
+
+        <div class="kpi-label" style="margin-top:8px">Safe Threshold Meter (Target &le; 50%)</div>
+        <div class="gauge-track">
+          <div class="gauge-fill" id="gauge-fill" style="width:100%;background:#ef4444"></div>
+        </div>
+        <div class="gauge-mark">
+          <span>0%</span><span>50% safe limit</span><span>200%+</span>
+        </div>
+      </div>
+
+      <div style="margin-top:20px">
+        <button class="btn btn-primary" id="btn-copy" type="button" style="width:100%;justify-content:center">Copy My Result to Share</button>
+        <div class="copy-status" id="copy-status"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="two-col">
+    <div class="card">
+      <div class="card-title">Indeed Q1 2026 Postings Split</div>
+      <div class="card-sub">US software development postings (index: 78.9, Feb 2020 = 100, up from 61.1).</div>
+      <div class="bar-item">
+        <div class="bar-top"><span>Senior-Level (5+ yrs)</span><span class="c-green">69.3%</span></div>
+        <div class="bar-bg"><div class="bar-fg" style="width:69.3%;background:linear-gradient(90deg,#059669,#34d399)"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-top"><span>Mid-Level (2-4 yrs, derived residual)</span><span class="c-amber">26.2%</span></div>
+        <div class="bar-bg"><div class="bar-fg" style="width:26.2%;background:linear-gradient(90deg,#d97706,#fbbf24)"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-top"><span>Entry-Level (0-1 yrs)</span><span class="c-red">4.5%</span></div>
+        <div class="bar-bg"><div class="bar-fg" style="width:4.5%;background:linear-gradient(90deg,#dc2626,#f87171)"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">NY Fed 2026 Recent-Grad Paradox</div>
+      <div class="card-sub">Ages 22-27: hardest door to enter, highest payoff once inside.</div>
+      <div class="bar-item">
+        <div class="bar-top"><span>CS Recent-Grad Unemployment</span><span class="c-red">7.0% (all majors: 5.2-5.7%)</span></div>
+        <div class="bar-bg"><div class="bar-fg" style="width:70%;background:#ef4444"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-top"><span>CS Underemployment</span><span class="c-green">19.1% (all majors: 42%+)</span></div>
+        <div class="bar-bg"><div class="bar-fg" style="width:19.1%;background:#10b981"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-top"><span>All-Major Underemployment</span><span class="c-muted">42.0%+</span></div>
+        <div class="bar-bg"><div class="bar-fg" style="width:42%;background:#64748b"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="video-grid">
+    <a class="vid-card" href="https://youtube.com/shorts/gKlxDWf8jJI" target="_blank" rel="noopener">
+      <span class="vid-tag">YouTube Short &middot; 54s</span>
+      <span class="vid-title">Only 4.5% of Coding Jobs Are Entry-Level Now</span>
+      <span class="vid-meta">Visual breakdown of Indeed, Challenger Nov 2026, and NY Fed paradox</span>
+    </a>
+    <a class="vid-card" href="https://youtu.be/PF-QdIAd1l8" target="_blank" rel="noopener">
+      <span class="vid-tag">Full Walkthrough &middot; 8:14</span>
+      <span class="vid-title">Don't Study Computer Science in 2027 Until You See This</span>
+      <span class="vid-meta">Complete 4-step survival plan + US &amp; India debt math</span>
+    </a>
+  </section>
+
+  <footer>
+    <div>
+      Sources:
+      <a href="https://www.hiringlab.org/" target="_blank" rel="noopener">Indeed Hiring Lab</a> &middot;
+      <a href="https://www.newyorkfed.org/research/college-labor-market" target="_blank" rel="noopener">NY Fed</a> &middot;
+      <a href="https://nscresearchcenter.org/" target="_blank" rel="noopener">NSCRC</a> &middot;
+      <a href="https://www.challengergray.com/" target="_blank" rel="noopener">Challenger</a>
+    </div>
+    <div>Run locally: <code>python cs_2027_audit.py --all</code> (MIT License)</div>
+  </footer>
+</div>
+
+<script>
+const CFG = {
+  USD: {
+    debt: { min: 0, max: 250000, step: 2000, val: 140000 },
+    salary: { min: 35000, max: 200000, step: 1000, val: 87000 },
+    apr: 7.0,
+    presets: [
+      { label: "Private 4-Yr ($140K)", debt: 140000, salary: 87000, apr: 7.0 },
+      { label: "2+2 In-State ($28K)", debt: 28000, salary: 87000, apr: 7.0 },
+      { label: "Self-Taught ($0)", debt: 0, salary: 87000, apr: 7.0 },
+    ],
+    fmt: (v) => "$" + Math.round(v).toLocaleString("en-US"),
+  },
+  INR: {
+    debt: { min: 0, max: 4000000, step: 50000, val: 2800000 },
+    salary: { min: 250000, max: 3500000, step: 50000, val: 600000 },
+    apr: 9.5,
+    presets: [
+      { label: "Private BTech (28L)", debt: 2800000, salary: 600000, apr: 9.5 },
+      { label: "Tier-2 Private (8L)", debt: 800000, salary: 600000, apr: 9.5 },
+      { label: "Public / Tier-1 (2L)", debt: 200000, salary: 1200000, apr: 9.5 },
+    ],
+    fmt: (v, monthly = false) => {
+      if (monthly || v < 100000) return "\u20B9" + Math.round(v).toLocaleString("en-IN");
+      return "\u20B9" + (v / 100000).toFixed(2) + "L";
+    },
+  },
+};
+
+let currency = "USD";
+const elDebt = document.getElementById("inp-debt");
+const elSalary = document.getElementById("inp-salary");
+const elApr = document.getElementById("inp-apr");
+const elYears = document.getElementById("inp-years");
+const elPresets = document.getElementById("presets");
+
+function monthlyPayment(P, aprPct, yrs) {
+  if (P <= 0) return 0;
+  const n = yrs * 12;
+  const r = aprPct / 100 / 12;
+  if (r === 0) return P / n;
+  return (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+}
+
+function renderPresets() {
+  elPresets.innerHTML = "";
+  for (const p of CFG[currency].presets) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "preset";
+    b.textContent = p.label;
+    b.onclick = () => {
+      elDebt.value = p.debt;
+      elSalary.value = p.salary;
+      elApr.value = p.apr;
+      update();
+    };
+    elPresets.appendChild(b);
+  }
+}
+
+function setCurrency(cur) {
+  currency = cur;
+  document.getElementById("tab-usd").classList.toggle("active", cur === "USD");
+  document.getElementById("tab-inr").classList.toggle("active", cur === "INR");
+  const c = CFG[cur];
+  Object.assign(elDebt, c.debt);
+  elDebt.value = c.debt.val;
+  Object.assign(elSalary, c.salary);
+  elSalary.value = c.salary.val;
+  elApr.value = c.apr;
+  renderPresets();
+  update();
+}
+
+function update() {
+  const c = CFG[currency];
+  const debt = Number(elDebt.value);
+  const salary = Number(elSalary.value);
+  const apr = Number(elApr.value);
+  const yrs = Number(elYears.value);
+
+  const pmt = monthlyPayment(debt, apr, yrs);
+  const interest = Math.max(0, pmt * yrs * 12 - debt);
+  const ratio = salary > 0 ? (debt / salary) * 100 : 0;
+  const pass = ratio <= 50;
+
+  document.getElementById("lbl-debt").textContent = c.fmt(debt);
+  document.getElementById("lbl-salary").textContent = c.fmt(salary);
+  document.getElementById("lbl-apr").textContent = apr.toFixed(1) + "%";
+  document.getElementById("lbl-years").textContent = yrs + " yrs";
+
+  const card = document.getElementById("verdict-card");
+  card.classList.toggle("pass", pass);
+  card.classList.toggle("fail", !pass);
+
+  const stamp = document.getElementById("verdict-stamp");
+  stamp.className = "stamp " + (pass ? "pass" : "fail");
+  stamp.textContent = pass ? "PASS" : "FAIL";
+
+  const big = document.getElementById("res-monthly");
+  big.textContent = c.fmt(pmt, true) + "/mo";
+  big.className = "big-payment " + (pass ? "c-green" : "c-red");
+
+  document.getElementById("res-note").textContent = pass
+    ? "Safe monthly cash flow even during a slower 2027 entry search."
+    : "Above the 50% Year-1 pay rule. High debt turns a 7.0% unemployment wait into a trap.";
+  document.getElementById("res-ratio").textContent = ratio.toFixed(1) + "%";
+  document.getElementById("res-interest").textContent = c.fmt(interest);
+
+  const fill = document.getElementById("gauge-fill");
+  fill.style.width = Math.min(100, (ratio / 200) * 100) + "%";
+  fill.style.background = pass ? "#10b981" : ratio <= 100 ? "#f59e0b" : "#ef4444";
+}
+
+document.getElementById("tab-usd").onclick = () => setCurrency("USD");
+document.getElementById("tab-inr").onclick = () => setCurrency("INR");
+for (const el of [elDebt, elSalary, elApr, elYears]) el.addEventListener("input", update);
+
+document.getElementById("btn-copy").onclick = () => {
+  const c = CFG[currency];
+  const debt = c.fmt(Number(elDebt.value));
+  const sal = c.fmt(Number(elSalary.value));
+  const pmt = document.getElementById("res-monthly").textContent;
+  const ratio = document.getElementById("res-ratio").textContent;
+  const st = document.getElementById("verdict-stamp").textContent;
+  const txt = `My CS 2027 Degree ROI (${currency}): Debt ${debt} vs Y1 ${sal} -> ${pmt} (${ratio} Debt/Y1) [${st}]. Test yours: https://mokksh-bhatt.github.io/cs-2027-hiring-split/`;
+  navigator.clipboard.writeText(txt).then(() => {
+    document.getElementById("copy-status").textContent = "Copied! Paste on Reddit, X, or Discord.";
+  }).catch(() => {
+    document.getElementById("copy-status").textContent = txt;
+  });
+};
+
+setCurrency("USD");
+</script>
+</body>
+</html>
